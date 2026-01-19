@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Generator Pro</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --bg-color: #f3f4f6;
+            --panel-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --text-color: #1f2937;
+            --text-secondary: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--panel-bg);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Main Layout */
+        main {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        .panel {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .panel.left {
+            border-right: 1px solid var(--border-color);
+            background-color: #f9fafb;
+        }
+
+        .panel.right {
+            background-color: var(--panel-bg);
+        }
+
+        /* Controls */
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        select,
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* Dynamic Inputs */
+        .input-item {
+            background: #fff;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-item label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Custom Mode Inputs */
+        .custom-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: start;
+        }
+
+        .custom-key {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        .custom-value {
+            flex: 3;
+        }
+
+
+        .custom-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .btn-mini-clear {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 0.4rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            line-height: 1;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-mini-clear:hover {
+            background: #d97706;
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background-color: var(--bg-color);
+            border: 2px dashed var(--border-color);
+            color: var(--text-secondary);
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+
+        /* Output Area */
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid var(--border-color);
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-action:hover {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        #preview {
+            flex: 1;
+            width: 100%;
+            padding: 1.5rem;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 0.5rem;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            line-height: 1.6;
+            font-size: 0.9rem;
+            border: 1px solid #333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+            }
+
+            body {
+                height: auto;
+                overflow: auto;
+            }
+
+            .panel {
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            #preview {
+                min-height: 400px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>✨ AI Prompt Template</h1>
+        <div style="font-size: 0.8rem; color: #6b7280;">Expert Mode</div>
+    </header>
+
+    <main>
+        <div class="panel left">
+            <div class="control-group">
+                <label for="framework-select">Select Prompt Framework</label>
+                <select id="framework-select">
+                    <option value="markdown" selected>Markdown Template</option>
+                    <option value="xml">XML Template</option>
+                    <option value="custom">JSON Template</option>
+                    <option value="zero-shot">Zero-shot (Default)</option>
+                    <option value="few-shot">Few-shot (With Examples)</option>
+                    <option value="template">RCT (Role, Context, Task)</option>
+                    <option value="rtf">RTF (Role, Task, Format)</option>
+                    <option value="care">CARE (Context, Action, Result, Example)</option>
+                    <option value="risen">RISEN (Role, Instructions, Steps...)</option>
+                    <option value="co-star">CO-STAR (Context, Objective, Style...)</option>
+                    <option value="pasto">PASTO (Persona, Audience, Subject, Tone, Output)</option>
+                </select>
+            </div>
+
+            <div id="save-group" style="margin-bottom: 1.5rem; display: none; gap: 10px;">
+                <button id="btn-save-framework" class="btn-action" style="flex: 1; justify-content:center;">
+                    💾 Save as New Framework
+                </button>
+                <button id="btn-manage-frameworks" class="btn-action"
+                    style="flex: 1; justify-content:center; background-color: #f3f4f6; color: #374151;">
+                    ⚙️ Manage Frameworks
+                </button>
+                <button id="btn-reset-defaults" class="btn-action"
+                    style="flex: 0 0 auto; justify-content:center; background-color: #e5e7eb; color: #374151;"
+                    title="Reset to Default Keys">
+                    ↺
+                </button>
+            </div>
+
+            <!-- Management Modal -->
+            <dialog id="manage-modal"
+                style="padding: 1rem; border-radius: 8px; border: 1px solid #ccc; width: 300px; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                <h3 style="margin-bottom: 1rem;">Manage Frameworks</h3>
+                <div id="manage-list" style="max-height: 200px; overflow-y: auto; margin-bottom: 1rem;"></div>
+                <button id="btn-close-manage" class="btn-action"
+                    style="width: 100%; justify-content: center;">Close</button>
+            </dialog>
+
+            <div id="form-container">
+            </div>
+
+            <div class="control-group" style="margin-top:20px; border-top:1px solid #e5e7eb; padding-top:15px;">
+                <label style="display:flex; align-items:center; cursor:pointer; font-size: 0.9rem;">
+                    <input type="checkbox" id="chk-auto-log"
+                        style="width:auto; margin-right:8px; accent-color: var(--primary-color);">
+                    <span>📂 Auto-save Prompt Log (On/Off)</span>
+                </label>
+                <div style="font-size:0.8rem; color:#6b7280; margin-left:24px; margin-top: 4px;">
+                    When 'On', logs are saved to the Download folder on Copy/Save.
+                </div>
+            </div>
+
+            <button id="btn-add-field" class="btn-add" style="display: none;">+ Add Field (Custom)</button>
+        </div>
+
+        <div class="panel center" style="display:flex; flex-direction:column; height:100%;">
+            <!-- TOP: Prompt Preview (Flex 2) -->
+            <div style="flex: 2; display:flex; flex-direction:column; min-height:0; padding-bottom:10px;">
+                <div class="toolbar">
+                    <button class="btn-action btn-primary" onclick="copyToClipboard()">
+                        📋 Copy Prompt
+                    </button>
+                    <div style="flex:1"></div>
+                    <button class="btn-action" onclick="sendToGeminiApi()" id="btn-quick-send"
+                        style="display:none; background:#e0f2fe; color:#0369a1; border-color:#bae6fd;">
+                        � Run (API)
+                    </button>
+                </div>
+                <textarea id="preview" readonly spellcheck="false"
+                    style="flex:1; resize:none; margin-bottom:0;"></textarea>
+            </div>
+
+            <!-- MIDDLE: Action Bar -->
+            <div
+                style="flex: 0 0 auto; display:flex; align-items:center; justify-content:center; padding:5px; background:#f3f4f6; border-top:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb; gap:10px;">
+                <button class="btn-action" onclick="appendPromptToLog()" style="color:#2563eb; font-weight:bold;">
+                    ⬇️ Add Prompt to Log
+                </button>
+                <span style="font-size:0.8rem; color:#6b7280;">(Auto-generates ID: PRPT_Date_001)</span>
+            </div>
+
+            <!-- BOTTOM: Unified Log (Flex 1 - approx 1/3) -->
+            <div style="flex: 1; display:flex; flex-direction:column; min-height:0; background:#fff;">
+                <div class="toolbar" style="margin:5px 0; justify-content:space-between; align-items:center;">
+                    <label style="font-size:0.85rem; font-weight:bold; color:#374151; margin:0;">📝 Integrated Log
+                        (Prompt + Result)</label>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-action" onclick="clearUnifiedLog()">🗑️ Clear</button>
+                        <button class="btn-action" onclick="saveUnifiedLog()">💾 Save Log (.txt)</button>
+                    </div>
+                </div>
+                <textarea id="unified-editor"
+                    style="flex:1; resize:none; font-family:monospace; line-height:1.5; border:1px solid #e5e7eb; padding:10px; background:#fafafa;"
+                    placeholder="Paste prompts and LLM results here..."></textarea>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Framework Definitions ---
+        const DEFAULT_KEYS = [
+            'Goal', 'Context', 'Constraints', 'Inputs',
+            'Output format', 'Evaluation criteria',
+            'Tone/Style', 'inspiration_references'
+        ];
+
+        const frameworks = {
+            'markdown': {
+                name: 'Markdown Template',
+                type: 'dynamic',
+                format: 'markdown',
+                fields: []
+            },
+            'xml': {
+                name: 'XML Template',
+                type: 'dynamic',
+                format: 'xml',
+                fields: []
+            },
+            'custom': {
+                name: 'JSON Template',
+                type: 'dynamic',
+                format: 'json',
+                fields: []
+            },
+            'zero-shot': {
+                name: 'Zero-shot',
+                format: 'json',
+                fields: ['Instruction', 'Input Data']
+            },
+            'few-shot': {
+                name: 'Few-shot',
+                format: 'json',
+                fields: ['Instruction', 'Examples', 'Test Data']
+            },
+            'template': {
+                name: 'RCT (Role, Context, Task)',
+                format: 'json',
+                fields: ['Role', 'Context', 'Task']
+            },
+            'rtf': {
+                name: 'RTF Framework',
+                format: 'json',
+                fields: ['Role', 'Task', 'Format']
+            },
+            'care': {
+                name: 'CARE Framework',
+                format: 'json',
+                fields: ['Context', 'Action', 'Result', 'Example']
+            },
+            'risen': {
+                name: 'RISEN Framework',
+                format: 'json',
+                fields: ['Role', 'Instructions', 'Steps', 'End Goal', 'Narrowing']
+            },
+            'co-star': {
+                name: 'CO-STAR Framework',
+                format: 'json',
+                fields: ['Context', 'Objective', 'Style', 'Tone', 'Audience', 'Response']
+            },
+            'pasto': {
+                name: 'PASTO (Persona, Audience, Subject, Tone, Output)',
+                format: 'json',
+                fields: ['Persona', 'Audience', 'Subject', 'Tone', 'Output']
+            }
+        };
+
+        // State
+        let currentFramework = 'markdown';
+        let inputData = {}; // Stores Key: Value
+
+        let customFields = []; // Stores objects { id: 1, key: '...', value: '...' } for custom mode
+        let focusTargetIndex = -1; // To manage focus after adding a field
+        let promptCounter = 1; // For PRPT ID generation
+
+        // DOM Elements
+        const frameworkSelect = document.getElementById('framework-select');
+        const formContainer = document.getElementById('form-container');
+        const previewArea = document.getElementById('preview');
+        const btnAddField = document.getElementById('btn-add-field');
+        const btnSaveFramework = document.getElementById('btn-save-framework');
+        const btnManageFrameworks = document.getElementById('btn-manage-frameworks');
+        const btnResetDefaults = document.getElementById('btn-reset-defaults');
+        const saveGroup = document.getElementById('save-group');
+        const manageModal = document.getElementById('manage-modal');
+        const manageList = document.getElementById('manage-list');
+        const btnCloseManage = document.getElementById('btn-close-manage');
+
+        // --- 2. Initialization & Event Listeners ---
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUserFrameworks();
+
+            // Try loading draft for default/current framework
+            if (!loadDraft(currentFramework)) {
+                // Initialize Default Fields for Markdown if no draft
+                // Initialize Default Fields for Markdown if no draft
+                DEFAULT_KEYS.forEach(key => customFields.push({ key: key, value: '' }));
+            }
+
+            renderForm();
+            updatePreview();
+        });
+
+        frameworkSelect.addEventListener('change', (e) => {
+            // Save current before switching (just in case)
+            saveDraft();
+
+            const prevFramework = currentFramework;
+            currentFramework = e.target.value;
+
+            inputData = {};
+            customFields = [];
+
+            // Try to load draft for the new framework
+            if (loadDraft(currentFramework)) {
+                // Draft loaded successfully, skip default init
+            } else {
+                // No draft, run default initialization
+                if (currentFramework === 'custom') {
+                    addCustomField();
+                } else if (currentFramework === 'markdown') {
+                } else if (currentFramework === 'markdown' || currentFramework === 'xml') {
+                    DEFAULT_KEYS.forEach(key => customFields.push({ key: key, value: '' }));
+                } else if (frameworks[currentFramework].type === 'dynamic' && currentFramework.startsWith('user_')) {
+                    loadCustomFrameworkFields(frameworks[currentFramework]);
+                }
+            }
+
+            renderForm();
+            updatePreview();
+        });
+
+        btnAddField.addEventListener('click', () => {
+            addCustomField();
+            renderForm();
+            updatePreview();
+        });
+
+        btnSaveFramework.addEventListener('click', () => {
+            const name = prompt("Enter a name for this new framework:", "My New Template");
+            if (name) {
+                saveCurrentAsFramework(name);
+            }
+        });
+
+        btnManageFrameworks.addEventListener('click', () => {
+            renderManageList();
+            manageModal.showModal();
+        });
+
+        btnCloseManage.addEventListener('click', () => {
+            manageModal.close();
+        });
+
+        btnResetDefaults.addEventListener('click', () => {
+            if (confirm('Reset all fields to defaults? Current content will be lost.')) {
+                customFields = DEFAULT_KEYS.map(key => ({ key: key, value: '' }));
+                renderForm();
+                updatePreview();
+            }
+        });
+
+        // --- 3. Rendering Logic ---
+
+        function renderForm() {
+            formContainer.innerHTML = '';
+            const fw = frameworks[currentFramework];
+            const isDynamic = fw.type === 'dynamic';
+
+            // Toggle "Add Field" button
+            btnAddField.style.display = isDynamic ? 'block' : 'none';
+            // Toggle "Save/Manage" button group
+            saveGroup.style.display = isDynamic ? 'flex' : 'none';
+
+            if (isDynamic) {
+                renderCustomForm();
+            } else {
+                renderStandardForm();
+            }
+        }
+
+        function renderStandardForm() {
+            const fields = frameworks[currentFramework].fields;
+
+            fields.forEach(fieldKey => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'input-item';
+
+                const label = document.createElement('label');
+                label.textContent = fieldKey;
+
+                const textarea = document.createElement('textarea');
+                textarea.placeholder = `Enter ${fieldKey}...`;
+                textarea.value = inputData[fieldKey] || '';
+
+                textarea.addEventListener('input', (e) => {
+                    inputData[fieldKey] = e.target.value;
+                    updatePreview();
+                });
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(textarea);
+                formContainer.appendChild(wrapper);
+            });
+        }
+
+        function renderCustomForm() {
+            // --- Feature: Import Area (Dynamic based on framework) ---
+            const importWrapper = document.createElement('div');
+            importWrapper.className = 'input-item';
+            importWrapper.style.backgroundColor = '#eff6ff';
+            importWrapper.style.border = '1px dashed #3b82f6';
+            importWrapper.style.padding = '1rem';
+
+            const headerRow = document.createElement('div');
+            headerRow.style.display = 'flex';
+            headerRow.style.justifyContent = 'space-between';
+            headerRow.style.alignItems = 'center';
+            headerRow.style.marginBottom = '8px';
+
+            const importLabel = document.createElement('label');
+
+            // Dynamic Label
+            const fmt = frameworks[currentFramework].format;
+            if (fmt === 'markdown') {
+                importLabel.textContent = '📥 Paste Markdown Example (Auto Import)';
+            } else if (fmt === 'xml') {
+                importLabel.textContent = '📥 Paste XML Example (Auto Import)';
+            } else {
+                importLabel.textContent = '📥 Paste JSON Example (Auto Import)';
+            }
+
+            importLabel.style.color = '#1e40af';
+            importLabel.style.marginBottom = '0';
+
+            const btnLoadExample = document.createElement('button');
+            btnLoadExample.textContent = '📋 Load Example';
+            btnLoadExample.style.backgroundColor = '#ffffff';
+            btnLoadExample.style.border = '1px solid #3b82f6';
+            btnLoadExample.style.color = '#3b82f6';
+            btnLoadExample.style.padding = '2px 8px';
+            btnLoadExample.style.borderRadius = '4px';
+            btnLoadExample.style.cursor = 'pointer';
+            btnLoadExample.style.fontSize = '0.75rem';
+
+            btnLoadExample.addEventListener('mouseenter', () => btnLoadExample.style.backgroundColor = '#3b82f6', btnLoadExample.style.color = '#ffffff');
+            btnLoadExample.addEventListener('mouseleave', () => btnLoadExample.style.backgroundColor = '#ffffff', btnLoadExample.style.color = '#3b82f6');
+
+            headerRow.appendChild(importLabel);
+            headerRow.appendChild(btnLoadExample);
+
+            const importArea = document.createElement('textarea');
+
+            // Dynamic Placeholder
+            if (fmt === 'markdown') {
+                importArea.placeholder = 'Paste Markdown with ### Headers to allow auto-parsing...';
+            } else if (fmt === 'xml') {
+                importArea.placeholder = 'Paste XML with <tags> to allow auto-parsing...';
+            } else {
+                importArea.placeholder = 'Paste JSON here to auto-generate fields...';
+            }
+
+            importArea.style.minHeight = '60px';
+            importArea.style.fontSize = '0.85rem';
+            importArea.style.fontFamily = 'monospace';
+
+            // Example Data for JSON
+            const EXAMPLE_JSON = {
+                "project": {
+                    "name": "Ten Thousand Desks",
+                    "description": "Create a real-time web-based interactive demo...",
+                    "technologies": ["HTML5", "Three.js"],
+                },
+                "requirements": { "visual_style": "dark cosmic void" }
+            };
+
+            // Example Data for Markdown
+            const EXAMPLE_MARKDOWN = `### Goal
+Create a Python script for data analysis.
+
+### Context
+User is a beginner data scientist.
+
+### Output format
+Python code block with comments.`;
+
+            // Example Data for XML
+            const EXAMPLE_XML = `<goal>
+Create a Python script for data analysis.
+</goal>
+
+<context>
+User is a beginner data scientist.
+</context>
+
+<output_format>
+Python code block with comments.
+</output_format>`;
+
+            btnLoadExample.addEventListener('click', () => {
+                const f = frameworks[currentFramework].format;
+                if (f === 'markdown') {
+                    importArea.value = EXAMPLE_MARKDOWN;
+                } else if (f === 'xml') {
+                    importArea.value = EXAMPLE_XML;
+                } else {
+                    importArea.value = JSON.stringify(EXAMPLE_JSON, null, 4);
+                }
+                importArea.dispatchEvent(new Event('input')); // Trigger auto-import logic
+            });
+
+            // Auto-process on paste/input
+            importArea.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                if (!val) return;
+
+                const fmt = frameworks[currentFramework].format;
+
+                // 1. JSON Parsing
+                if (fmt === 'json') {
+                    if (val.startsWith('{') && val.endsWith('}')) {
+                        try {
+                            const parsed = JSON.parse(val);
+                            if (typeof parsed === 'object' && parsed !== null) {
+                                customFields = Object.keys(parsed).map(k => ({
+                                    key: k,
+                                    value: typeof parsed[k] === 'string'
+                                        ? parsed[k]
+                                        : JSON.stringify(parsed[k], null, 4)
+                                }));
+                                renderForm();
+                                updatePreview();
+                            }
+                        } catch (err) { /* ignore */ }
+                    }
+                }
+                // 2. Markdown Parsing
+                else if (fmt === 'markdown') {
+                    // Simple Regex Parse: searches for ### Header ... content
+                    const newFields = [];
+                    const regex = /###\s+(.*?)\n([\s\S]*?)(?=###|$)/g;
+                    let match;
+                    let found = false;
+                    while ((match = regex.exec(val)) !== null) {
+                        found = true;
+                        newFields.push({
+                            key: match[1].trim(),
+                            value: match[2].trim()
+                        });
+                    }
+
+                    if (found) {
+                        customFields = newFields;
+                        renderForm();
+                        updatePreview();
+                    }
+                }
+                // 3. XML Parsing
+                else if (fmt === 'xml') {
+                    // Simple Regex Parse: <tag>content</tag>
+                    const newFields = [];
+                    const regex = /<([a-zA-Z0-9-_]+)>([\s\S]*?)<\/\1>/g;
+                    let match;
+                    let found = false;
+                    while ((match = regex.exec(val)) !== null) {
+                        found = true;
+                        newFields.push({
+                            key: match[1],
+                            value: match[2].trim()
+                        });
+                    }
+
+                    if (found) {
+                        customFields = newFields;
+                        renderForm();
+                        updatePreview();
+                    }
+                }
+            });
+
+            importWrapper.appendChild(headerRow);
+            importWrapper.appendChild(importArea);
+            formContainer.appendChild(importWrapper);
+
+            // --- Existing Fields ---
+            customFields.forEach((field, index) => {
+                const row = document.createElement('div');
+                row.className = 'custom-row';
+
+                // Key Input
+                const keyInput = document.createElement('input');
+                keyInput.type = 'text';
+                keyInput.className = 'custom-key';
+                keyInput.placeholder = 'Key (e.g. Context)';
+                keyInput.value = field.key;
+                keyInput.addEventListener('input', (e) => {
+                    customFields[index].key = e.target.value;
+                    updatePreview();
+                });
+
+                // Auto-Focus Check
+                if (index === focusTargetIndex) {
+                    setTimeout(() => keyInput.focus(), 0);
+                    focusTargetIndex = -1; // Reset
+                }
+
+                // Value Input
+                const valInput = document.createElement('textarea');
+                valInput.className = 'custom-value';
+                valInput.placeholder = 'Value content...';
+                valInput.value = field.value;
+                valInput.addEventListener('input', (e) => {
+                    customFields[index].value = e.target.value;
+                    updatePreview();
+                });
+
+                // Handle shortcuts
+                valInput.addEventListener('keydown', (e) => {
+                    // Ctrl+Enter or Cmd+Enter triggers Add action
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        addNewRowAndFocus();
+                    }
+                    // Regular Enter will be handled naturally (newline)
+                });
+
+                // Action Column (Add + Remove)
+                const actionCol = document.createElement('div');
+                actionCol.className = 'custom-actions';
+
+                // Clear Button
+                const btnClear = document.createElement('button');
+                btnClear.className = 'btn-mini-clear';
+                btnClear.innerHTML = '🧹';
+                btnClear.title = 'Clear Value';
+                btnClear.addEventListener('click', () => {
+                    customFields[index].value = '';
+                    valInput.value = '';
+                    updatePreview();
+                });
+
+                // Remove Button
+                const btnRemove = document.createElement('button');
+                btnRemove.className = 'btn-remove';
+                btnRemove.innerHTML = '×';
+                btnRemove.title = 'Remove Field';
+                btnRemove.addEventListener('click', () => {
+                    customFields.splice(index, 1);
+                    renderForm();
+                    updatePreview();
+                });
+
+                actionCol.appendChild(btnClear);
+                actionCol.appendChild(btnRemove);
+
+                row.appendChild(keyInput);
+                row.appendChild(valInput);
+                row.appendChild(actionCol);
+                formContainer.appendChild(row);
+            });
+        }
+
+        function addCustomField() {
+            customFields.push({ key: '', value: '' });
+        }
+
+        function addNewRowAndFocus() {
+            addCustomField();
+            focusTargetIndex = customFields.length - 1;
+            renderForm();
+        }
+
+        // --- 4. Preview Generation Logic ---
+
+        function updatePreview() {
+            saveDraft(); // Auto-save on every update
+            const data = getDataForExport();
+            const format = frameworks[currentFramework].format;
+
+            if (format === 'markdown') {
+                // Output as Markdown Text
+                let markdown = '';
+                for (const key in data) {
+                    markdown += `### ${key}\n${data[key]}\n\n`;
+                }
+                previewArea.value = markdown.trim();
+            } else if (format === 'xml') {
+                // Output as XML
+                let xml = '';
+                for (const key in data) {
+                    // Create valid XML tag: remove non-alphanumeric, lowercase
+                    const tagName = key.replace(/[^a-zA-Z0-9-_]/g, '_').toLowerCase();
+                    xml += `<${tagName}>\n${data[key]}\n</${tagName}>\n\n`;
+                }
+                previewArea.value = xml.trim();
+            } else {
+                // Default: JSON Output
+                previewArea.value = JSON.stringify(data, null, 2);
+            }
+        }
+
+        // --- 5. User Framework Management ---
+
+        function saveCurrentAsFramework(name) {
+            const id = 'user_' + Date.now();
+            const currentFw = frameworks[currentFramework];
+
+            // Create new definition
+            const newFw = {
+                name: name,
+                type: 'dynamic', // Always dynamic as it comes from custom
+                format: currentFw.format || 'json', // Inherit format
+                fields: [], // Not used for dynamic, but good for ref
+                initialFields: JSON.parse(JSON.stringify(customFields)) // Save current snapshot
+            };
+
+            // Save to frameworks object
+            frameworks[id] = newFw;
+
+            // Add option to select
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `★ ${name} (${newFw.format})`;
+            frameworkSelect.appendChild(option);
+
+            // Switch to it
+            frameworkSelect.value = id;
+            // Trigger change manually
+            currentFramework = id;
+            inputData = {};
+            // Deep copy saved fields
+            customFields = JSON.parse(JSON.stringify(newFw.initialFields));
+
+            renderForm();
+            updatePreview();
+
+            // Persist
+            saveUserFrameworks();
+        }
+
+        function saveUserFrameworks() {
+            const userFws = {};
+            for (const key in frameworks) {
+                if (key.startsWith('user_')) {
+                    userFws[key] = frameworks[key];
+                }
+            }
+            localStorage.setItem('my_custom_frameworks', JSON.stringify(userFws));
+        }
+
+        function loadUserFrameworks() {
+            const stored = localStorage.getItem('my_custom_frameworks');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                for (const key in parsed) {
+                    frameworks[key] = parsed[key];
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = `★ ${parsed[key].name} (${parsed[key].format})`;
+                    frameworkSelect.appendChild(option);
+                }
+            }
+        }
+
+        function loadCustomFrameworkFields(fw) {
+            if (fw.initialFields && fw.initialFields.length > 0) {
+                customFields = JSON.parse(JSON.stringify(fw.initialFields));
+            } else {
+                // Fallback defaults
+                if (fw.format === 'markdown' || fw.format === 'xml') {
+                    const defaults = [
+                        'Goal', 'Context', 'Constraints', 'Inputs',
+                        'Output format', 'Evaluation criteria',
+                        'Tone/Style', 'inspiration_references'
+                    ];
+                    defaults.forEach(key => customFields.push({ key: key, value: '' }));
+                } else {
+                    addCustomField();
+                }
+            }
+        }
+
+        function renderManageList() {
+            manageList.innerHTML = '';
+            let hasUserFw = false;
+
+            for (const key in frameworks) {
+                // Only show user-defined frameworks for deletion
+                if (key.startsWith('user_')) {
+                    hasUserFw = true;
+                    const item = document.createElement('div');
+                    item.style.display = 'flex';
+                    item.style.justifyContent = 'space-between';
+                    item.style.alignItems = 'center';
+                    item.style.marginBottom = '8px';
+                    item.style.padding = '4px 0';
+                    item.style.borderBottom = '1px solid #eee';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = frameworks[key].name;
+                    nameSpan.style.fontSize = '0.9rem';
+
+                    const btnDelete = document.createElement('button');
+                    btnDelete.textContent = '🗑️';
+                    btnDelete.style.border = 'none';
+                    btnDelete.style.background = 'none';
+                    btnDelete.style.cursor = 'pointer';
+                    btnDelete.title = 'Delete Framework';
+
+                    btnDelete.addEventListener('click', () => {
+                        if (confirm(`Delete '${frameworks[key].name}'?`)) {
+                            deleteUserFramework(key);
+                        }
+                    });
+
+                    item.appendChild(nameSpan);
+                    item.appendChild(btnDelete);
+                    manageList.appendChild(item);
+                }
+            }
+
+            if (!hasUserFw) {
+                manageList.innerHTML = '<div style="color:#999; text-align:center;">No custom frameworks saved.</div>';
+            }
+        }
+
+        function deleteUserFramework(id) {
+            delete frameworks[id];
+
+            // Remove from select option
+            const option = frameworkSelect.querySelector(`option[value="${id}"]`);
+            if (option) option.remove();
+
+            // If deleted active one, switch to default
+            if (currentFramework === id) {
+                frameworkSelect.value = 'zero-shot'; // Fallback
+                currentFramework = 'zero-shot';
+                inputData = {};
+                renderForm();
+                updatePreview();
+            }
+
+            saveUserFrameworks(); // Update storage
+            renderManageList(); // Refresh list
+        }
+
+        // --- 5. Export Functions ---
+
+        function getDataForExport() {
+            if (frameworks[currentFramework].type === 'dynamic') {
+                // Convert array of objects to single object
+                const result = {};
+                customFields.forEach(f => {
+                    if (f.key) result[f.key] = f.value;
+                });
+                return result;
+            } else {
+                return inputData;
+            }
+        }
+
+        // --- 6. Draft Persistence ---
+
+        function saveDraft() {
+            const isDynamic = frameworks[currentFramework].type === 'dynamic';
+            const draft = {
+                framework: currentFramework,
+                isDynamic: isDynamic,
+                data: isDynamic ? customFields : inputData,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(`draft_${currentFramework}`, JSON.stringify(draft));
+        }
+
+        function loadDraft(fwId) {
+            const raw = localStorage.getItem(`draft_${fwId}`);
+            if (!raw) return false;
+
+            try {
+                const draft = JSON.parse(raw);
+                if (draft.isDynamic) {
+                    customFields = draft.data || [];
+                } else {
+                    inputData = draft.data || {};
+                }
+                return true;
+            } catch (e) {
+                console.error("Failed to load draft", e);
+                return false;
+            }
+        }
+
+        function copyToClipboard() {
+            previewArea.select();
+            document.execCommand('copy');
+
+            const btn = document.querySelector('.btn-primary');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✅ Copied!';
+            setTimeout(() => btn.innerHTML = originalText, 2000);
+
+            // Auto-Save Log Feature
+            const autoLog = document.getElementById('chk-auto-log');
+            if (autoLog && autoLog.checked) {
+                saveLogFile();
+            }
+        }
+
+        function saveLogFile() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US').replace(/\./g, '-').replace(/\s/g, ''); // 202X-XX-XX
+            const timeStr = now.toLocaleTimeString('en-US');
+
+            // Filename timestamp
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const fileNameTime = `${yyyy}${mm}${dd}_${hh}${min}${ss}`;
+
+            const logContent =
+                `==================================================
+    Date: ${now.toLocaleString()}
+    ==================================================
+    ${previewArea.value}
+    ==================================================
+    `;
+            downloadFile(logContent, `prompt_log_${fileNameTime}.txt`, 'text/plain');
+        }
+
+        function downloadFile(content, fileName, mimeType) {
+            const a = document.createElement('a');
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            a.setAttribute('href', url);
+            a.setAttribute('download', fileName);
+            a.click();
+        }
+
+        function downloadTXT() {
+            const content = previewArea.value;
+            downloadFile(content, `prompt_${currentFramework}.txt`, 'text/plain');
+        }
+
+        function downloadJSON() {
+            const data = getDataForExport();
+            const content = JSON.stringify(data, null, 2);
+            downloadFile(content, `prompt_${currentFramework}.json`, 'application/json');
+        }
+
+        function downloadCSV() {
+            const data = getDataForExport();
+            const keys = Object.keys(data);
+
+            // CSV Header
+            let csvContent = keys.map(escapeCSV).join(',') + '\n';
+
+            // CSV Row
+            const values = keys.map(k => escapeCSV(data[k]));
+            csvContent += values.join(',');
+
+            downloadFile(csvContent, `prompt_${currentFramework}.csv`, 'text/csv');
+        }
+
+        // Helper for CSV escaping (handles quotes, commas, newlines)
+        function escapeCSV(text) {
+            if (!text) return '""';
+            let stringValue = String(text);
+            if (stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('"')) {
+                stringValue = '"' + stringValue.replace(/"/g, '""') + '"';
+            }
+            return stringValue;
+        }
+
+        // --- 6. Log / Editor Logic ---
+
+        function appendPromptToLog(isAuto = false) {
+            const unifiedEditor = document.getElementById('unified-editor');
+            const promptText = previewArea.value;
+
+            if (!promptText) return;
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const idStr = String(promptCounter).padStart(3, '0');
+            const header = `### PRPT_${yyyy}${mm}${dd}_${idStr}`;
+
+            promptCounter++;
+
+            const separator = "--------------------------------------------------";
+            const block = `${separator}\n${header}\n${separator}\n${promptText}\n${separator}\n\n`;
+
+            unifiedEditor.value += block;
+            unifiedEditor.scrollTop = unifiedEditor.scrollHeight;
+        }
+
+        function saveUnifiedLog() {
+            const content = document.getElementById('unified-editor').value;
+            const now = new Date();
+            const timeStr = now.getTime();
+            downloadFile(content, `integrated_log_${timeStr}.txt`, 'text/plain');
+        }
+
+        function clearUnifiedLog() {
+            if (confirm('Are you sure you want to clear the Integrated Log?')) {
+                document.getElementById('unified-editor').value = '';
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
